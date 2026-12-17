@@ -1,4 +1,4 @@
-# Isolated preview deployment; a fresh run avoids reusing prior attempt artifacts.
+# Isolated preview deployment; always packages the current development branch.
 name: Publish Wired development preview
 
 on:
