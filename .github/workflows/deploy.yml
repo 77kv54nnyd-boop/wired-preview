@@ -1,5 +1,6 @@
 # Isolated preview deployment; always packages the current development branch.
 # Rebuild after restore-save sequencing and IndexedDB diagnostics.
+# Retry Pages artifact discovery after a transient GitHub API miss.
 name: Publish Wired development preview
 
 on:
