@@ -1,3 +1,4 @@
+# Isolated preview deployment; a fresh run avoids reusing prior attempt artifacts.
 name: Publish Wired development preview
 
 on:
