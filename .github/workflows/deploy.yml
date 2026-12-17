@@ -1,5 +1,5 @@
 # Isolated preview deployment; always packages the current development branch.
-# Rebuild after the restore-save sequencing fix.
+# Rebuild after restore-save sequencing and IndexedDB diagnostics.
 name: Publish Wired development preview
 
 on:
