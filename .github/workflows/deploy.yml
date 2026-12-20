@@ -243,20 +243,12 @@ jobs:
           PY
 
 
-      - name: Build dedicated dark Stats preview without altering the light page
+      - name: Preserve the dedicated dark Stats preview from Wired development
         shell: bash
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          source = Path("wired-source/stats.html").read_text(encoding="utf-8")
-          marker = "</body>"
-          if marker not in source:
-              raise SystemExit("Could not find </body> in stats.html")
-          # Preserve the approved Stats CSS and illustration exactly. The source
-          # already contains its dark palette and dark-hero theme selectors.
-          dark = source.replace(marker, '<script>document.documentElement.setAttribute("data-theme","dark");</script>\\n' + marker, 1)
-          Path("wired-source/stats-dark-preview.html").write_text(dark, encoding="utf-8")
-          PY
+          test -s wired-source/stats-dark-preview.html || { echo "Dedicated dark Stats preview is missing"; exit 1; }
+          grep -q 'data-stats-preview="dark"' wired-source/stats-dark-preview.html || { echo "Dark Stats preview marker missing"; exit 1; }
+          grep -q 'color-scheme:dark' wired-source/stats-dark-preview.html || { echo "Dark Stats color scheme missing"; exit 1; }
 
       - name: Apply light-only styling to the dedicated Stats preview
         shell: bash
