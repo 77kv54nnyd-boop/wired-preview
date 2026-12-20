@@ -297,6 +297,7 @@ jobs:
 # Rebuild with Safari-safe ArrayBuffer media storage.
 
 # Rebuild with ZIP CRC32 verification and reduced iPhone memory limits.
+# Refresh Preview from the latest Wired development colour tokens.
 # Trigger Wired Preview deployment for PR #102 corrected Stats hero.
 # Redeploy after Wired PR #91: Safari metaBodyOf startup fix.
 # Redeploy after Wired PR #92: Safari mailOf startup fix.
