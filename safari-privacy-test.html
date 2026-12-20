@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wired Preview — Safari privacy isolation test</title>
+<style>
+:root { color-scheme: light dark; font: 17px/1.5 -apple-system, BlinkMacSystemFont, sans-serif; }
+body { max-width: 42rem; margin: 0 auto; padding: 2rem 1.25rem; }
+h1 { font-size: 1.5rem; }
+.status { padding: 1rem; border: 1px solid currentColor; border-radius: .75rem; overflow-wrap: anywhere; }
+small { opacity: .75; }
+</style>
+</head>
+<body>
+<h1>Safari privacy isolation test</h1>
+<p>Minimal same-origin page. It loads no Wired application scripts, stylesheets, images, fonts, analytics, or other external resources. Its only script removes existing same-origin service-worker registrations so this page can be checked without Wired's worker controlling it.</p>
+<div class="status" id="status">Checking service-worker control…</div>
+<p>Use this page in the same Safari Private Browsing session as Wired Preview. If Safari shows the same advanced privacy warning here, the warning is not dependent on Wired's application JavaScript.</p>
+<p><a href="wired.html">Open the full Wired Preview</a></p>
+<small>Diagnostic only. No Wired posts, files, or IndexedDB data are read or changed.</small>
+<script>
+(async () => {
+  const status = document.getElementById("status");
+  const params = new URLSearchParams(location.search);
+  if (!params.has("worker-check-complete") && "serviceWorker" in navigator) {
+    try {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(registrations.map(registration => registration.unregister()));
+      location.replace(location.pathname + "?worker-check-complete=1");
+      return;
+    } catch (error) {
+      status.textContent = "Could not remove service-worker registrations: " + String(error);
+      return;
+    }
+  }
+  const controlled = Boolean(navigator.serviceWorker && navigator.serviceWorker.controller);
+  status.textContent = controlled
+    ? "INCONCLUSIVE: Safari still reports a controlling service worker. Close all Wired Preview tabs in this Private Browsing session, then reopen this test page."
+    : "PASS: no service worker controls this page. No Wired application JavaScript or external resources were loaded.";
+})();
+</script>
+</body>
+</html>
