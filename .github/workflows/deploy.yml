@@ -310,3 +310,4 @@ jobs:
 # Deploy 5px blue fade on the left edge of the Stats hero image.
 
 # Deploy centered Stats hero without edge fade in light and dark themes.
+# Redeploy after Wired PR #113: align dark Stats Preview colours with production Stats.
