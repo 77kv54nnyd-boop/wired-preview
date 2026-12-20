@@ -33,7 +33,7 @@ jobs:
           persist-credentials: false
 
       - name: Add isolated Safari privacy test page
-        run: cp safari-privacy-test.html wired-source/safari-privacy-test.html
+        run: cp ../safari-privacy-test.html wired-source/safari-privacy-test.html
 
       - name: Upload website
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
