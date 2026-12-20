@@ -80,6 +80,91 @@ jobs:
           </html>
           HTML
 
+      - name: Add temporary on-screen JavaScript diagnostics (Preview only)
+        shell: bash
+        run: |
+          cat > wired-source/wired-preview-diagnostics.js <<'JS'
+          (() => {
+            if (window.__wiredPreviewDiagnosticsInstalled) return;
+            window.__wiredPreviewDiagnosticsInstalled = true;
+            const entries = [];
+            let panel, output, status;
+            const format = (kind, message, source, line, column, stack) => {
+              const parts = [kind + ": " + String(message || "Unknown error")];
+              if (source) parts.push("File: " + source);
+              if (line) parts.push("Line: " + line + (column ? ":" + column : ""));
+              if (stack) parts.push(String(stack));
+              return parts.join("\\n");
+            };
+            const render = () => {
+              if (!panel) {
+                panel = document.createElement("section");
+                panel.id = "wired-preview-js-diagnostics";
+                panel.setAttribute("role", "alert");
+                panel.style.cssText = "position:fixed;z-index:2147483647;left:8px;right:8px;top:8px;max-height:42vh;overflow:auto;background:#160d12;color:#fff;border:2px solid #ff647c;border-radius:12px;padding:10px;font:13px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 4px 24px #0009;white-space:normal";
+                const heading = document.createElement("div");
+                heading.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;margin-bottom:6px";
+                status = document.createElement("span");
+                status.textContent = "Wired Preview JavaScript errors";
+                const clear = document.createElement("button");
+                clear.type = "button";
+                clear.textContent = "Clear";
+                clear.style.cssText = "font:inherit;padding:4px 10px;border-radius:8px";
+                clear.addEventListener("click", () => { entries.length = 0; output.textContent = "No errors currently recorded. Diagnostics remain active."; });
+                heading.append(status, clear);
+                output = document.createElement("pre");
+                output.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere;margin:0;user-select:text;-webkit-user-select:text";
+                panel.append(heading, output);
+                (document.body || document.documentElement).appendChild(panel);
+              }
+              status.textContent = "Wired Preview errors (" + entries.length + ")";
+              output.textContent = entries.join("\\n\\n--------------------\\n\\n");
+            };
+            const record = (entry) => {
+              entries.push(entry);
+              if (entries.length > 12) entries.shift();
+              render();
+            };
+            window.addEventListener("error", event => {
+              if (event.target && event.target !== window) {
+                const target = event.target;
+                record(format("RESOURCE LOAD ERROR", target.src || target.href || target.tagName || "Unknown resource"));
+                return;
+              }
+              record(format("JAVASCRIPT ERROR", event.message, event.filename, event.lineno, event.colno, event.error && event.error.stack));
+            }, true);
+            window.onerror = function(message, source, line, column, error) {
+              record(format("WINDOW ONERROR", message, source, line, column, error && error.stack));
+              return false;
+            };
+            window.addEventListener("unhandledrejection", event => {
+              const reason = event.reason;
+              record(format("UNHANDLED PROMISE REJECTION", reason && reason.message || reason, "", 0, 0, reason && reason.stack));
+            });
+            document.addEventListener("DOMContentLoaded", () => {
+              const badge = document.createElement("div");
+              badge.textContent = "Preview diagnostics active";
+              badge.style.cssText = "position:fixed;z-index:2147483646;right:8px;bottom:8px;background:#163b2b;color:#fff;border:1px solid #65d69b;border-radius:8px;padding:5px 8px;font:11px -apple-system,BlinkMacSystemFont,sans-serif;opacity:.9";
+              document.body.appendChild(badge);
+              if (!entries.length) {
+                setTimeout(() => { if (!entries.length) badge.textContent = "Preview diagnostics active · no errors captured"; }, 2500);
+              }
+            });
+          })();
+          JS
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("wired-source/wired.html")
+          html = path.read_text(encoding="utf-8")
+          marker = "<head>"
+          if marker not in html:
+              raise SystemExit("Could not find <head> in wired.html; refusing to deploy without early diagnostics.")
+          tag = marker + '\\n<script src="wired-preview-diagnostics.js?v=1"></script>'
+          if "wired-preview-diagnostics.js" not in html:
+              html = html.replace(marker, tag, 1)
+              path.write_text(html, encoding="utf-8")
+          PY
+
       - name: Upload website
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
