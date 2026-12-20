@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: 77kv54nnyd-boop/wired
-          ref: 6ffc4b139245bdf2e3864513d233fab328446449
+          ref: f8d13c449e3b609d808d3e3a75f318f9be19e509
           path: wired-source
           fetch-depth: 0
           persist-credentials: false
@@ -37,10 +37,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git -C wired-source fetch --no-tags origin 6ffc4b139245bdf2e3864513d233fab328446449
+          git -C wired-source fetch --no-tags origin f8d13c449e3b609d808d3e3a75f318f9be19e509
           git -C wired-source checkout --detach FETCH_HEAD
           actual="$(git -C wired-source rev-parse HEAD)"
-          expected="6ffc4b139245bdf2e3864513d233fab328446449"
+          expected="f8d13c449e3b609d808d3e3a75f318f9be19e509"
           test "$actual" = "$expected" || { echo "Expected $expected but checked out $actual"; exit 1; }
           echo "Deploying Wired Stats preview commit: $actual"
           echo "Commit summary:"
@@ -256,8 +256,8 @@ jobs:
           if marker not in html:
               raise SystemExit("Could not find </body> in stats.html")
           preview = """<style id="wired-light-preview-override">
-          :root{color-scheme:light!important;--bg:#f3f7ff!important;--card:#e9eff7!important;--text:#0b2340!important;--muted:#526b87!important;--line:#c8d7e7!important;--stats-blue:#326b96!important;--stats-orange:#ff9638!important;--stats-grid:#d5e0ec!important;--stats-series-1:#326b96!important;--stats-series-2:#ff9638!important;--stats-series-3:#269b78!important;--stats-series-4:#8c82b6!important;--stats-series-5:#9aabb9!important}
-          html,body,.statsHeroPanel,.statsMetrics{background:#f3f7ff!important;color:#0b2340!important}
+          :root{color-scheme:light!important;--bg:#f8f8fa!important;--card:#edf0f5!important;--text:#0b2340!important;--muted:#526b87!important;--line:#d5dce6!important;--stats-blue:#326b96!important;--stats-orange:#ff9638!important;--stats-grid:#d5e0ec!important;--stats-series-1:#326b96!important;--stats-series-2:#ff9638!important;--stats-series-3:#269b78!important;--stats-series-4:#8c82b6!important;--stats-series-5:#9aabb9!important}
+          html,body,.statsHeroPanel,.statsMetrics{background:#f8f8fa!important;color:#0b2340!important}
           .statsHero .heroLight{display:block!important}.statsHero .heroDark{display:none!important}
           </style>
           <script>document.documentElement.setAttribute("data-theme","light");</script>
