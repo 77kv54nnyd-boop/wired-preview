@@ -195,3 +195,4 @@ jobs:
 # Trigger preview refresh for the latest Wired development branch.
 # Redeploy after Wired PR #91: Safari metaBodyOf startup fix.
 # Redeploy after Wired PR #92: Safari mailOf startup fix.
+# Redeploy after Wired PR #95: remove empty image src during composer cleanup.
