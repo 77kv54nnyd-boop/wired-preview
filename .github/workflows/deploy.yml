@@ -313,3 +313,5 @@ jobs:
 # Redeploy after Wired PR #113: align dark Stats Preview colours with production Stats.
 
 # Trigger Preview deployment for merged Wired QR receiver fix (development only).
+
+# Trigger Wired Preview deployment for PR #116 QR transfer hardening.
