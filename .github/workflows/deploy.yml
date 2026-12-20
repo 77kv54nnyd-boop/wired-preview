@@ -263,7 +263,9 @@ jobs:
           route = """<script id="wired-preview-stats-theme-route">
           (function () {
             try {
-              if (localStorage.getItem("wired_theme") === "dark") {
+              var savedTheme = localStorage.getItem("wired_theme");
+              var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+              if (savedTheme === "dark" || (!savedTheme && prefersDark)) {
                 location.replace("stats-dark-preview.html");
               }
             } catch (_) {}
