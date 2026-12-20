@@ -245,6 +245,26 @@ jobs:
           PY
 
 
+      - name: Build dedicated dark Stats preview without altering the light page
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          source = Path("wired-source/stats.html").read_text(encoding="utf-8")
+          marker = "</body>"
+          if marker not in source:
+              raise SystemExit("Could not find </body> in stats.html")
+          dark = """<style id="wired-dark-preview-override">
+          :root{color-scheme:dark!important;--bg:#0b0d12!important;--card:#141821!important;--text:#f2f4f7!important;--muted:#9aa3b2!important;--line:#272e3b!important;--stats-blue:#82a9d0!important;--stats-orange:#f0a064!important;--stats-grid:#2a3544!important;--stats-series-1:#82a9d0!important;--stats-series-2:#f0a064!important;--stats-series-3:#80b69a!important;--stats-series-4:#aaa0d3!important;--stats-series-5:#8799aa!important}
+          html,body,.statsHeroPanel,.statsMetrics{background:#0b0d12!important;color:#f2f4f7!important}
+          .statsHero .heroLight{display:none!important}.statsHero .heroDark{display:block!important}
+          </style>
+          <script>document.documentElement.setAttribute("data-theme","dark");</script>
+          """
+          dark = source.replace(marker, dark + marker, 1)
+          Path("wired-source/stats-dark-preview.html").write_text(dark, encoding="utf-8")
+          PY
+
       - name: Apply light-only styling to the dedicated Stats preview
         shell: bash
         run: |
