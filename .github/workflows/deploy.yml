@@ -30,7 +30,19 @@ jobs:
           repository: 77kv54nnyd-boop/wired
           ref: development
           path: wired-source
+          fetch-depth: 0
           persist-credentials: false
+
+      - name: Refresh and verify latest Wired development commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C wired-source fetch --no-tags origin refs/heads/development
+          git -C wired-source checkout --detach FETCH_HEAD
+          echo "Deploying Wired development commit:"
+          git -C wired-source rev-parse HEAD
+          echo "Commit summary:"
+          git -C wired-source log -1 --oneline
 
       - name: Add isolated Safari privacy test page
         shell: bash
