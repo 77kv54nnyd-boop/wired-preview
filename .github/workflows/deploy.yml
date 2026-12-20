@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: 77kv54nnyd-boop/wired
-          ref: 8abc7e4a408df8870ece8a8dd08f90b31b26a50c
+          ref: c49a20d750607773a45bb34e97236f7b25c4f4a0
           path: wired-source
           fetch-depth: 0
           persist-credentials: false
@@ -37,10 +37,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git -C wired-source fetch --no-tags origin 8abc7e4a408df8870ece8a8dd08f90b31b26a50c
+          git -C wired-source fetch --no-tags origin c49a20d750607773a45bb34e97236f7b25c4f4a0
           git -C wired-source checkout --detach FETCH_HEAD
           actual="$(git -C wired-source rev-parse HEAD)"
-          expected="8abc7e4a408df8870ece8a8dd08f90b31b26a50c"
+          expected="c49a20d750607773a45bb34e97236f7b25c4f4a0"
           test "$actual" = "$expected" || { echo "Expected $expected but checked out $actual"; exit 1; }
           echo "Deploying Wired Stats preview commit: $actual"
           echo "Commit summary:"
@@ -265,3 +265,5 @@ jobs:
 # Redeploy after Wired PR #95: remove empty image src during composer cleanup.\n# Capture failing image identity, src writes and creation stacks in Preview diagnostics.\n# Fix literal newline escape before the injected diagnostics script.
 
 # Deploy Stats chart typography and monthly numeric-axis correction.
+
+# Deploy Stats header image overlay behind title and subtitle.
