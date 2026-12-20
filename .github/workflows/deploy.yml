@@ -33,7 +33,52 @@ jobs:
           persist-credentials: false
 
       - name: Add isolated Safari privacy test page
-        run: cp ../safari-privacy-test.html wired-source/safari-privacy-test.html
+        shell: bash
+        run: |
+          cat > wired-source/safari-privacy-test.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>Wired Preview — Safari privacy isolation test</title>
+          <style>
+          :root { color-scheme: light dark; font: 17px/1.5 -apple-system, BlinkMacSystemFont, sans-serif; }
+          body { max-width: 42rem; margin: 0 auto; padding: 2rem 1.25rem; }
+          h1 { font-size: 1.5rem; }
+          .status { padding: 1rem; border: 1px solid currentColor; border-radius: .75rem; overflow-wrap: anywhere; }
+          small { opacity: .75; }
+          </style>
+          </head>
+          <body>
+          <h1>Safari privacy isolation test</h1>
+          <p>Minimal same-origin page. It loads no Wired application scripts, stylesheets, images, fonts, analytics, or other external resources. It does not register a service worker.</p>
+          <div class="status" id="status">Checking service-worker control…</div>
+          <p>Use this page in the same Safari Private Browsing session as Wired Preview. If the warning appears here too, it is not specific to Wired's application code.</p>
+          <p><a href="wired.html">Open the full Wired Preview</a></p>
+          <small>Diagnostic only. No Wired posts, files, or IndexedDB data are read or changed.</small>
+          <script>
+          (async () => {
+            const status = document.getElementById("status");
+            if ("serviceWorker" in navigator) {
+              try {
+                const registrations = await navigator.serviceWorker.getRegistrations();
+                await Promise.all(registrations.map(registration => registration.unregister()));
+              } catch (error) {
+                status.textContent = "Could not remove service-worker registrations: " + String(error);
+                return;
+              }
+              if (navigator.serviceWorker.controller) {
+                status.textContent = "INCONCLUSIVE: a service worker still controls this page. Close all Wired Preview tabs in this Private Browsing session, then reopen this page.";
+                return;
+              }
+            }
+            status.textContent = "PASS: no service worker controls this page. No Wired application JavaScript or external resources were loaded.";
+          })();
+          </script>
+          </body>
+          </html>
+          HTML
 
       - name: Upload website
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
