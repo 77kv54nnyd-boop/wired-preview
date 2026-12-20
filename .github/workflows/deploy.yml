@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: 77kv54nnyd-boop/wired
-          ref: f49f67cddd714ddbb59d7aa78892748c1c08aa83
+          ref: 3beeacb647ceeb59005d14877fb3465c639abfb3
           path: wired-source
           fetch-depth: 0
           persist-credentials: false
@@ -37,10 +37,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git -C wired-source fetch --no-tags origin f49f67cddd714ddbb59d7aa78892748c1c08aa83
+          git -C wired-source fetch --no-tags origin 3beeacb647ceeb59005d14877fb3465c639abfb3
           git -C wired-source checkout --detach FETCH_HEAD
           actual="$(git -C wired-source rev-parse HEAD)"
-          expected="f49f67cddd714ddbb59d7aa78892748c1c08aa83"
+          expected="3beeacb647ceeb59005d14877fb3465c639abfb3"
           test "$actual" = "$expected" || { echo "Expected $expected but checked out $actual"; exit 1; }
           echo "Deploying Wired PR #102 commit: $actual"
           echo "Commit summary:"
