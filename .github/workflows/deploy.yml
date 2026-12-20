@@ -250,25 +250,28 @@ jobs:
           grep -q 'data-stats-preview="dark"' wired-source/stats-dark-preview.html || { echo "Dark Stats preview marker missing"; exit 1; }
           grep -q 'color-scheme:dark' wired-source/stats-dark-preview.html || { echo "Dark Stats color scheme missing"; exit 1; }
 
-      - name: Apply light-only styling to the dedicated Stats preview
+      - name: Route the selected Wired theme to the matching Stats design (Preview only)
         shell: bash
         run: |
           python3 - <<'PY'
           from pathlib import Path
           path = Path("wired-source/stats.html")
           html = path.read_text(encoding="utf-8")
-          marker = "</body>"
+          marker = "</head>"
           if marker not in html:
-              raise SystemExit("Could not find </body> in stats.html")
-          preview = """<style id="wired-light-preview-override">
-          :root{color-scheme:light!important;--bg:#f8f8fa!important;--card:#edf0f5!important;--text:#0b2340!important;--muted:#526b87!important;--line:#d5dce6!important;--stats-blue:#326b96!important;--stats-orange:#ff9638!important;--stats-grid:#d5e0ec!important;--stats-series-1:#326b96!important;--stats-series-2:#ff9638!important;--stats-series-3:#269b78!important;--stats-series-4:#8c82b6!important;--stats-series-5:#9aabb9!important}
-          html,body,.statsHeroPanel,.statsMetrics{background:#f8f8fa!important;color:#0b2340!important}
-          .statsHero .heroLight{display:block!important}.statsHero .heroDark{display:none!important}
-          </style>
-          <script>document.documentElement.setAttribute("data-theme","light");</script>
+              raise SystemExit("Could not find </head> in stats.html")
+          route = """<script id="wired-preview-stats-theme-route">
+          (function () {
+            try {
+              if (localStorage.getItem("wired_theme") === "dark") {
+                location.replace("stats-dark-preview.html");
+              }
+            } catch (_) {}
+          })();
+          </script>
           """
-          if "wired-light-preview-override" not in html:
-              html = html.replace(marker, preview + marker, 1)
+          if "wired-preview-stats-theme-route" not in html:
+              html = html.replace(marker, route + marker, 1)
           path.write_text(html, encoding="utf-8")
           PY
 
