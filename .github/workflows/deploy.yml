@@ -100,7 +100,68 @@ jobs:
             if (window.__wiredPreviewDiagnosticsInstalled) return;
             window.__wiredPreviewDiagnosticsInstalled = true;
             const entries = [];
+            const imageContext = new WeakMap();
             let panel, output, status;
+            const stackNow = () => {
+              try { return new Error("capture").stack || "(stack unavailable)"; }
+              catch { return "(stack unavailable)"; }
+            };
+            const rememberImage = (img, context) => {
+              if (img && !imageContext.has(img)) imageContext.set(img, { created: context, lastSrcWrite: "(no src write captured)" });
+              return img;
+            };
+            const describeImage = (img) => {
+              const context = imageContext.get(img) || { created: "Parser-created or created before diagnostics instrumentation", lastSrcWrite: "(no src write captured)" };
+              const parent = img.parentElement;
+              const parentContext = parent ? parent.tagName.toLowerCase() + (parent.id ? "#" + parent.id : "") + (typeof parent.className === "string" && parent.className ? "." + parent.className.trim().replace(/\\s+/g, ".") : "") : "(no parent)";
+              return [
+                "IMAGE ELEMENT FAILURE",
+                "id: " + (img.id || "(none)"),
+                "class: " + (typeof img.className === "string" && img.className ? img.className : "(none)"),
+                "raw src attribute: " + JSON.stringify(img.getAttribute("src")),
+                "resolved src: " + String(img.src || "(empty)"),
+                "currentSrc: " + String(img.currentSrc || "(empty)"),
+                "creation context:\\n" + context.created,
+                "last src assignment context:\\n" + context.lastSrcWrite,
+                "parent context: " + parentContext,
+                "outerHTML: " + img.outerHTML
+              ].join("\\n");
+            };
+            const nativeCreateElement = Document.prototype.createElement;
+            Document.prototype.createElement = function(name, ...args) {
+              const element = nativeCreateElement.call(this, name, ...args);
+              if (String(name).toLowerCase() === "img") rememberImage(element, stackNow());
+              return element;
+            };
+            const NativeImage = window.Image;
+            window.Image = new Proxy(NativeImage, {
+              construct(target, args, newTarget) {
+                const img = Reflect.construct(target, args, newTarget);
+                rememberImage(img, stackNow());
+                return img;
+              }
+            });
+            const imageSrc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+            if (imageSrc && imageSrc.set && imageSrc.get) {
+              Object.defineProperty(HTMLImageElement.prototype, "src", {
+                configurable: imageSrc.configurable,
+                enumerable: imageSrc.enumerable,
+                get: imageSrc.get,
+                set(value) {
+                  const context = rememberImage(this, "Parser-created or created before diagnostics instrumentation");
+                  context.lastSrcWrite = "img.src = " + String(value) + "\\n" + stackNow();
+                  return imageSrc.set.call(this, value);
+                }
+              });
+            }
+            const nativeSetAttribute = Element.prototype.setAttribute;
+            Element.prototype.setAttribute = function(name, value) {
+              if (this instanceof HTMLImageElement && String(name).toLowerCase() === "src") {
+                const context = rememberImage(this, "Parser-created or created before diagnostics instrumentation");
+                context.lastSrcWrite = "setAttribute('src', " + String(value) + ")\\n" + stackNow();
+              }
+              return nativeSetAttribute.call(this, name, value);
+            };
             const format = (kind, message, source, line, column, stack) => {
               const parts = [kind + ": " + String(message || "Unknown error")];
               if (source) parts.push("File: " + source);
@@ -140,7 +201,11 @@ jobs:
             window.addEventListener("error", event => {
               if (event.target && event.target !== window) {
                 const target = event.target;
-                record(format("RESOURCE LOAD ERROR", target.src || target.href || target.tagName || "Unknown resource"));
+                if (target instanceof HTMLImageElement) {
+                  record(describeImage(target));
+                } else {
+                  record(format("RESOURCE LOAD ERROR", target.src || target.href || target.tagName || "Unknown resource") + "\\nElement: " + (target.outerHTML || "(unavailable)"));
+                }
                 return;
               }
               record(format("JAVASCRIPT ERROR", event.message, event.filename, event.lineno, event.colno, event.error && event.error.stack));
@@ -195,4 +260,4 @@ jobs:
 # Trigger preview refresh for the latest Wired development branch.
 # Redeploy after Wired PR #91: Safari metaBodyOf startup fix.
 # Redeploy after Wired PR #92: Safari mailOf startup fix.
-# Redeploy after Wired PR #95: remove empty image src during composer cleanup.
+# Redeploy after Wired PR #95: remove empty image src during composer cleanup.\n# Capture failing image identity, src writes and creation stacks in Preview diagnostics.
