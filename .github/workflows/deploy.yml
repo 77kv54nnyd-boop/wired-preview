@@ -311,3 +311,5 @@ jobs:
 
 # Deploy centered Stats hero without edge fade in light and dark themes.
 # Redeploy after Wired PR #113: align dark Stats Preview colours with production Stats.
+
+# Trigger Preview deployment for merged Wired QR receiver fix (development only).
