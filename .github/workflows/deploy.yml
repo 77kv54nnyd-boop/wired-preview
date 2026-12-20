@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: 77kv54nnyd-boop/wired
-          ref: 729500141ed54358213370e4f1f334547da78514
+          ref: 31fc12ea2c9b9c73d524ed13c6f72414f59037f7
           path: wired-source
           fetch-depth: 0
           persist-credentials: false
@@ -37,10 +37,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git -C wired-source fetch --no-tags origin 729500141ed54358213370e4f1f334547da78514
+          git -C wired-source fetch --no-tags origin 31fc12ea2c9b9c73d524ed13c6f72414f59037f7
           git -C wired-source checkout --detach FETCH_HEAD
           actual="$(git -C wired-source rev-parse HEAD)"
-          expected="729500141ed54358213370e4f1f334547da78514"
+          expected="31fc12ea2c9b9c73d524ed13c6f72414f59037f7"
           test "$actual" = "$expected" || { echo "Expected $expected but checked out $actual"; exit 1; }
           echo "Deploying Wired Stats preview commit: $actual"
           echo "Commit summary:"
@@ -267,3 +267,5 @@ jobs:
 # Deploy Stats chart typography and monthly numeric-axis correction.
 
 # Deploy Stats header image overlay behind title and subtitle.
+
+# Deploy 5px blue fade on the left edge of the Stats hero image.
