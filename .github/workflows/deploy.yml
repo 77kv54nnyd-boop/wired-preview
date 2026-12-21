@@ -225,11 +225,31 @@ jobs:
             });
             document.addEventListener("DOMContentLoaded", () => {
               const badge = document.createElement("div");
-              badge.textContent = "Preview diagnostics active";
-              badge.style.cssText = "position:fixed;z-index:2147483646;right:8px;bottom:8px;background:#163b2b;color:#fff;border:1px solid #65d69b;border-radius:8px;padding:5px 8px;font:11px -apple-system,BlinkMacSystemFont,sans-serif;opacity:.9";
+              const label = document.createElement("span");
+              const toggle = document.createElement("button");
+              let collapsed = false;
+              let badgeMessage = "Preview diagnostics active";
+              label.textContent = badgeMessage;
+              toggle.type = "button";
+              toggle.textContent = "Minimise";
+              toggle.setAttribute("aria-expanded", "true");
+              toggle.style.cssText = "font:inherit;color:inherit;background:transparent;border:1px solid #65d69b;border-radius:6px;padding:3px 7px;cursor:pointer";
+              badge.style.cssText = "position:static;z-index:auto;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;width:fit-content;max-width:calc(100% - 16px);margin:8px auto;background:#163b2b;color:#fff;border:1px solid #65d69b;border-radius:8px;padding:5px 8px;font:11px -apple-system,BlinkMacSystemFont,sans-serif;opacity:.9";
+              toggle.addEventListener("click", () => {
+                collapsed = !collapsed;
+                label.textContent = collapsed ? "Preview diagnostics" : badgeMessage;
+                toggle.textContent = collapsed ? "Show" : "Minimise";
+                toggle.setAttribute("aria-expanded", String(!collapsed));
+              });
+              badge.append(label, toggle);
               document.body.appendChild(badge);
               if (!entries.length) {
-                setTimeout(() => { if (!entries.length) badge.textContent = "Preview diagnostics active · no errors captured"; }, 2500);
+                setTimeout(() => {
+                  if (!entries.length) {
+                    badgeMessage = "Preview diagnostics active · no errors captured";
+                    if (!collapsed) label.textContent = badgeMessage;
+                  }
+                }, 2500);
               }
             });
           })();
