@@ -7,11 +7,6 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-  # Poll Wired development because pushes in another repository cannot
-  # trigger this workflow directly without a cross-repository credential.
-  # The checkout step always fetches the latest development branch.
-  schedule:
-    - cron: '*/15 * * * *'
 
 permissions:
   contents: read
@@ -261,12 +256,11 @@ jobs:
           marker = "<head>"
           if marker not in html:
               raise SystemExit("Could not find <head> in wired.html; refusing to deploy without early diagnostics.")
-          tag = marker + '\n<script src="wired-preview-diagnostics.js?v=1"></script>'
+          tag = marker + '\\n<script src="wired-preview-diagnostics.js?v=1"></script>'
           if "wired-preview-diagnostics.js" not in html:
               html = html.replace(marker, tag, 1)
               path.write_text(html, encoding="utf-8")
           PY
-
 
       - name: Preserve the dedicated dark Stats preview from Wired development
         shell: bash
@@ -321,7 +315,9 @@ jobs:
 # Trigger Wired Preview deployment for PR #102 corrected Stats hero.
 # Redeploy after Wired PR #91: Safari metaBodyOf startup fix.
 # Redeploy after Wired PR #92: Safari mailOf startup fix.
-# Redeploy after Wired PR #95: remove empty image src during composer cleanup.\n# Capture failing image identity, src writes and creation stacks in Preview diagnostics.\n# Fix literal newline escape before the injected diagnostics script.
+# Redeploy after Wired PR #95: remove empty image src during composer cleanup.
+# Capture failing image identity, src writes and creation stacks in Preview diagnostics.
+# Fix literal newline escape before the injected diagnostics script.
 
 # Deploy Stats chart typography and monthly numeric-axis correction.
 
