@@ -5,8 +5,8 @@ name: Publish Wired development preview
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
+  repository_dispatch:
+    types: [wired-development-pr-merged]
 
 permissions:
   contents: read
